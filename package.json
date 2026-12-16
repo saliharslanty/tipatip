@@ -1,0 +1,33 @@
+{
+  "name": "tipatip",
+  "private": true,
+  "version": "0.4.0",
+  "description": "Block puzzle game with 112 themes, a daily puzzle and online rooms for up to 4 players.",
+  "license": "MIT",
+  "author": "Salih Arslan",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && tsc -p server && vite build",
+    "oda": "wrangler dev --port 8787",
+    "oda:yayinla": "wrangler deploy --var SITE:https://localhost",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "denge": "node tests/denge.ts"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  }
+}

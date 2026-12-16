@@ -1,0 +1,25 @@
+import type { Row } from './kit.ts';
+
+export const DOGA: Row[] = [
+  ['bahar', 'Bahar dalı', 340, 70, 335, 6, 'y26'],
+  ['kis', 'Kış', 210, 55, 215, 3, 'y24'],
+  ['papatya', 'Papatya', 85, 55, 120, 8, 'y24'],
+  ['pamukkale', 'Pamukkale', 180, 50, 190, 6, 'y30'],
+  ['ahsap', 'Ahşap', 30, 40, 22, 4, 'd6'],
+  ['aycicegi', 'Ayçiçeği', 48, 80, 100, 2, 'y22'],
+  ['lavanta', 'Lavanta', 265, 50, 270, 3, 'y22'],
+  ['sonbahar', 'Sonbahar', 22, 65, 15, 1, 'y14'],
+  ['yagmur', 'Yağmur', 220, 30, 350, 9, 'y26'],
+  ['yanardag', 'Yanardağ', 10, 45, 14, 5, '*y12'],
+  ['orman', 'Orman', 140, 40, 150, 2, 'y12'],
+  ['mantar', 'Mantar', 0, 45, 355, 4, 'y30'],
+  ['gul', 'Gül', 348, 55, 340, 7, 'y24'],
+  ['kaktus', 'Kaktüs', 45, 45, 150, 5, 'y20'],
+  ['nilufer', 'Nilüfer', 165, 45, 330, 3, 'y28'],
+  ['mercan', 'Mercan', 185, 60, 8, 1, 'y28'],
+  ['yonca', 'Yonca', 130, 50, 145, 0, 'y22'],
+  ['kabuk', 'Deniz kabuğu', 35, 60, 15, 6, 'y26'],
+  ['buz', 'Buz', 195, 65, 205, 8, 's16'],
+  ['gelincik', 'Gelincik', 8, 60, 2, 2, 'y20'],
+  ['kozalak', 'Kozalak', 28, 35, 140, 7, 'd14'],
+];

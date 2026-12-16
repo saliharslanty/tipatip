@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eff8e3">
+  <meta name="description" content="Tıpatıp: blokları yerine oturt, satırları patlat. İnternetsiz oynanır.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23bf2f3d'/%3E%3Cpath d='M4 4h12v5h-4v7H8V9H4z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <title>Tıpatıp</title>
+  <link rel="stylesheet" href="/src/ui/styles.css">
+</head>
+<body>
+  <div id="scene" aria-hidden="true"></div>
+  <div id="wave" aria-hidden="true" hidden></div>
+  <main id="menu" class="screen">
+    <div class="hero" aria-hidden="true"><canvas id="hero-base"></canvas><canvas id="hero-piece"></canvas></div>
+    <h1>Tıpatıp</h1>
+    <p class="best"><span id="best-label">Rekor</span> <strong id="best">0</strong></p>
+    <nav>
+      <button id="solo" class="card primary"><span>Tek oyunculu</span><small id="solo-note">İnternetsiz, tek başına</small></button>
+      <button id="fresh" class="link" hidden>Yeni oyun başlat</button>
+      <button id="daily" class="card"><span>Günlük bulmaca</span><small id="daily-note"></small></button>
+      <button id="online" class="card" aria-disabled="true"><span>Online</span><small id="online-note"></small></button>
+    </nav>
+    <div class="options">
+      <button id="open-themes" class="chip"><i class="swatch" aria-hidden="true"></i><span id="theme-label">Tema</span></button>
+      <button class="chip" data-toggle="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>Ses</button>
+      <button class="chip" data-toggle="haptic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="on" d="M4.500 8v8M19.500 8v8"/></svg>Titreşim</button>
+    </div>
+    <button id="install" class="link" hidden>Telefona kur</button>
+  </main>
+
+  <main id="game" class="screen" hidden>
+    <header>
+      <div class="left">
+        <button id="back" class="icon" aria-label="Menüye dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="icon" data-toggle="sound" aria-label="Ses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+      </div>
+      <div class="score"><output id="score" aria-label="Puan">0</output><div id="combo" role="img"><span></span><i></i><i></i><i></i></div></div>
+      <div class="record"><small id="side-label">Rekor</small><strong id="side-value">0</strong></div>
+    </header>
+    <div id="rivals" hidden></div>
+    <div id="board"><canvas role="img" aria-label="Oyun tahtası"></canvas>
+      <div id="tip" hidden><p>Parçayı tut, tahtaya sürükle ve bırak</p><button class="link" data-skip>Geç</button></div>
+      <p id="done" role="status" hidden></p>
+    </div>
+    <div id="tray"></div>
+    <footer>
+      <button id="joker" class="bonus"><span class="ring"><b></b></span><span><span class="name">Joker</span><small></small></span></button>
+      <button id="undo" class="bonus"><span class="ring"><b></b></span><span><span class="name">Geri al</span><small></small></span></button>
+      <button id="turn" class="bonus"><span class="ring"><b></b></span><span><span class="name">Çevir</span><small></small></span></button>
+    </footer>
+  </main>
+
+  <p id="toast" role="status"></p>
+
+  <dialog id="themes">
+    <h2>Tema</h2>
+    <div id="theme-auto"></div>
+    <div id="theme-tabs"></div>
+    <div id="theme-list"></div>
+    <button class="card primary" data-act="close">Tamam</button>
+  </dialog>
+  <dialog id="boards">
+    <h2>Tahta seç</h2>
+    <fieldset><legend>Zorluk</legend>
+      <label><input type="radio" name="level" value="kolay">Kolay</label>
+      <label><input type="radio" name="level" value="orta">Orta</label>
+      <label><input type="radio" name="level" value="zor">Zor</label>
+    </fieldset>
+    <div id="board-list"></div>
+    <p id="boards-note"></p>
+    <button class="card primary" id="boards-ok">Başla</button>
+    <button class="link" id="boards-cancel">Vazgeç</button>
+  </dialog>
+  <dialog id="over">
+    <h2 id="over-title">Oyun bitti</h2>
+    <p class="big" id="over-score">0</p>
+    <ol id="over-list" hidden></ol>
+    <p id="over-note"></p>
+    <button class="card primary" data-act="again">Yeni oyun</button>
+    <button class="card" data-act="share">Arkadaşına meydan oku</button>
+    <button class="card" data-act="boards">Başka tahta seç</button>
+    <button class="link" data-act="menu">Menüye dön</button>
+  </dialog>
+  <dialog id="online-dialog">
+    <h2>Online</h2>
+    <button class="card primary" data-online="resume" hidden></button>
+    <label class="field">Adın<input id="online-name" maxlength="12" autocomplete="nickname" enterkeyhint="done"></label>
+    <section>
+      <h3>Oda oluştur</h3>
+      <fieldset><legend>Kaç kişi oynayacak?</legend>
+        <label><input type="radio" name="players" value="2" checked>2 kişi</label>
+        <label><input type="radio" name="players" value="3">3 kişi</label>
+        <label><input type="radio" name="players" value="4">4 kişi</label>
+      </fieldset>
+      <fieldset><legend>Nasıl oynanacak?</legend>
+        <label><input type="radio" name="mode" value="ortak" checked>Takım<small>aynı tahta</small></label>
+        <label><input type="radio" name="mode" value="rakip">Rekabetçi<small>ayrı tahta</small></label>
+        <label><input type="radio" name="mode" value="duello">Rekabetçi<small>aynı tahta</small></label>
+      </fieldset>
+      <p id="mode-note"></p>
+      <fieldset id="duration" hidden><legend>Oyun süresi</legend>
+        <label><input type="radio" name="duration" value="180">3 dk</label>
+        <label><input type="radio" name="duration" value="300" checked>5 dk</label>
+        <label><input type="radio" name="duration" value="600">10 dk</label>
+        <label><input type="radio" name="duration" value="0">Süresiz</label>
+      </fieldset>
+      <fieldset id="turn-limit"><legend>Hamle süresi</legend>
+        <label><input type="radio" name="turn" value="15">15 sn</label>
+        <label><input type="radio" name="turn" value="30" checked>30 sn</label>
+        <label><input type="radio" name="turn" value="0">Süresiz</label>
+      </fieldset>
+      <button class="card primary" data-online="create">Oda oluştur</button>
+    </section>
+    <section>
+      <h3>Odaya katıl</h3>
+      <label class="field">Oda numarası<input id="online-code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="482 915" enterkeyhint="go"></label>
+      <button class="card primary" data-online="join">Katıl</button>
+    </section>
+    <p id="online-error" role="alert"></p>
+    <button class="link" data-act="close">Kapat</button>
+  </dialog>
+  <dialog id="lobby">
+    <h2>Oda numarası</h2>
+    <p class="big" id="lobby-code"></p>
+    <ul id="lobby-players"></ul>
+    <button class="chip" id="lobby-board"></button>
+    <p id="lobby-old" hidden></p>
+    <button class="chip" id="lobby-theme"></button>
+    <p id="lobby-note" role="status"></p>
+    <button class="card primary" data-act="start" hidden>Başlat</button>
+    <button class="card" id="invite">Davet gönder</button>
+    <section id="chat" aria-label="Mesajlar">
+      <div id="chat-list" role="log" tabindex="0"></div>
+      <form id="chat-form">
+        <input id="chat-text" maxlength="120" autocomplete="off" aria-label="Mesajın" placeholder="Mesaj yaz" enterkeyhint="send">
+        <button aria-label="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></button>
+      </form>
+    </section>
+    <button class="link" data-act="leave">Odadan çık</button>
+  </dialog>
+  <dialog id="ask">
+    <h2 id="ask-title"></h2>
+    <p>Oda açık kalır; dönerse yerine geri girer.</p>
+    <button class="card primary" data-act="solo-on">Tek başıma sürdür</button>
+    <button class="link" data-act="leave">Odayı bitir</button>
+  </dialog>
+  <dialog id="stuck">
+    <h2>Parçalar sığmıyor</h2>
+    <button class="card" data-act="joker">Joker kullan<small>Alttaki parçaları yeniler</small></button>
+    <button class="card" data-act="undo">Geri al<small>Son parçayı geri verir</small></button>
+    <button class="card" data-act="turn">Parçayı çevir<small>Sığan bir yöne döndürür</small></button>
+    <button class="link" data-act="give-up">Oyunu bitir</button>
+  </dialog>
+  <dialog id="turns">
+    <h2>Parçayı çevir</h2>
+    <div id="turn-pieces" class="turns"></div>
+    <p id="turn-hint" role="status"></p>
+    <div id="turn-ways" class="turns"></div>
+    <button class="link" data-act="turn-cancel">Vazgeç</button>
+  </dialog>
+  <dialog id="share">
+    <h2>Paylaş</h2>
+    <img id="share-image" alt="Skor kartı">
+    <button class="card primary" data-share="share">Gönder</button>
+    <button class="card" data-share="copy">Bağlantıyı kopyala</button>
+    <button class="card" data-share="download">Resmi indir</button>
+    <button class="link" data-act="share-close">Kapat</button>
+  </dialog>
+  <dialog id="challenge">
+    <h2>Meydan okuma</h2>
+    <p id="challenge-board"></p>
+    <p class="big" id="challenge-score">0</p>
+    <p id="challenge-warning" hidden>Kabul edersen yarım kalan oyunun silinir.</p>
+    <button class="card primary" data-act="accept">Kabul et</button>
+    <button class="link" data-act="decline">Vazgeç</button>
+  </dialog>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

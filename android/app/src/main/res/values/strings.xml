@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tıpatıp</string>
+    <string name="title_activity_main">Tıpatıp</string>
+    <string name="package_name">tr.tipatip.oyun</string>
+    <string name="custom_url_scheme">tr.tipatip.oyun</string>
+</resources>

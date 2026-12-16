@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tipatip-oda",
+  "main": "server/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "durable_objects": { "bindings": [{ "name": "ODA", "class_name": "Oda" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Oda"] }],
+  "ratelimits": [{ "name": "SINIR", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }]
+}
